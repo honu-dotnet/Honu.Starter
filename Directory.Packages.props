@@ -1,0 +1,36 @@
+<Project>
+
+  <!-- Central Package Management: every package version of the solution is here (Dependabot updates this file). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- Honu -->
+  <ItemGroup>
+    <PackageVersion Include="Honu.OData.EntityFrameworkCore" Version="1.0.0-preview.3" />
+    <PackageVersion Include="Honu.Maui.EntityFlow" Version="1.0.0-preview.2" />
+    <PackageVersion Include="Honu.Maui.EntityFlow.OData" Version="1.0.0-preview.2" />
+  </ItemGroup>
+
+  <!-- .NET MAUI (mobile app) -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.20" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
+  </ItemGroup>
+
+  <!-- Microsoft (EF Core must be at least the version Honu.OData requires) -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+  </ItemGroup>
+
+  <!-- Tests -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+</Project>

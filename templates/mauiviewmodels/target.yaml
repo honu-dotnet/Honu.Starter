@@ -1,0 +1,12 @@
+# View models of the .NET MAUI app (Honu.Maui.EntityFlow over an OData service), plus the store registration.
+# Pages and providers come from the mauiviews target. See templates/README.md.
+description: Honu.Maui.EntityFlow view models (list, detail, edit) and OData store registration per entity
+defaults:
+  # namespace: app namespace, default <model namespace>.Mobile
+  # modelNamespace: namespace of the DTOs, default the dto target's namespace
+outputs:
+  - template: viewmodels.sbn
+    foreach: entity
+    path: "{{ entity.name }}ViewModels.g.cs"
+  - template: stores.sbn
+    path: "{{ model.name }}EntityStores.g.cs"

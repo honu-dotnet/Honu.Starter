@@ -1,0 +1,208 @@
+{{~
+# Shared by the mauiviewmodels and mauiviews targets; each keeps its own copy, keep them the same.
+# Variables inside functions start with $: without it Scriban makes them global, and nested calls overwrite them.
+#
+# Which entities get screens, what names an entity in lists and pickers, texts derived from the names.
+# Optional hints, in the entity's `mauiviews:` mapping:
+#   skip: true             no screens (no store, view models, pages, provider or menu item)
+#   display: <Property>    the string property that names an entity (title, list item, picker)
+#   subtitle: <Property>   the second line of a list item
+
+# App namespace: option `namespace`, default <model namespace>.Mobile.
+func app_ns
+  if target.options.namespace
+    ret target.options.namespace
+  end
+  ret model.namespace + ".Mobile"
+end
+
+# Namespace of the DTOs: option `modelNamespace`, default the dto target's namespace.
+func model_ns
+  if target.options.modelNamespace
+    ret target.options.modelNamespace
+  end
+  if model.targets.dto && model.targets.dto.namespace
+    ret model.targets.dto.namespace
+  end
+  ret model.namespace
+end
+
+# Assembly of the DTOs, for XAML: option `modelAssembly`, default the namespace of the DTOs.
+func model_asm
+  if target.options.modelAssembly
+    ret target.options.modelAssembly
+  end
+  ret model_ns
+end
+
+func hint(e, key)
+  $h = e.hints.mauiviews
+  if $h
+    ret $h[key]
+  end
+  ret null
+end
+
+func is_screen(e)
+  ret !e.is_abstract && !e.is_owned && hint(e, "skip") != true
+end
+
+func screens
+  $list = []
+  for $e in model.entities
+    if is_screen($e)
+      $list = $list | array.add $e
+    end
+  end
+  ret $list
+end
+
+# "MachineClass" -> "Machine class"
+func words(text)
+  $w = regex.replace text `([a-z0-9])([A-Z])` `$1 $2`
+  ret (string.slice1 $w 0) + (string.slice $w 1 | string.downcase)
+end
+
+# "MachineClass" -> "machine class"
+func lwords(text)
+  ret words(text) | string.downcase
+end
+
+# The entity and its ancestors, root first.
+func chain(e)
+  $list = []
+  for $a in e.ancestors
+    $list = array.insert_at $list 0 $a
+  end
+  ret $list | array.add e
+end
+
+# Navigations declared by the entity and its ancestors, root first.
+func all_navs(e)
+  $list = []
+  for $a in chain(e)
+    for $n in $a.navigations
+      $list = $list | array.add $n
+    end
+  end
+  ret $list
+end
+
+func find_prop(e, prop_name)
+  for $p in e.all_properties
+    if $p.name == prop_name
+      ret $p
+    end
+  end
+  ret null
+end
+
+func display_prop(e)
+  $hinted = hint(e, "display")
+  if $hinted
+    ret find_prop(e, $hinted)
+  end
+  for $candidate in ["Title", "Name", "FullName", "Subject", "Number", "Code"]
+    $p = find_prop(e, $candidate)
+    if $p && $p.is_string
+      ret $p
+    end
+  end
+  for $p in e.all_properties
+    if $p.is_string && !$p.nullable
+      ret $p
+    end
+  end
+  ret null
+end
+
+func subtitle_prop(e)
+  $hinted = hint(e, "subtitle")
+  if $hinted
+    ret find_prop(e, $hinted)
+  end
+  $d = display_prop(e)
+  for $candidate in ["Code", "Number", "Email"]
+    $p = find_prop(e, $candidate)
+    if $p && (!$d || $p.name != $d.name)
+      ret $p
+    end
+  end
+  ret null
+end
+
+# Binding path of the display text, relative to the entity.
+func display_path(e)
+  $d = display_prop(e)
+  if $d
+    ret $d.name
+  end
+  ret "Id"
+end
+
+# References the screens show and pick: a foreign key to an entity with screens.
+func pick_refs(e)
+  $list = []
+  for $n in all_navs(e)
+    if $n.has_foreign_key && is_screen($n.target)
+      $list = $list | array.add $n
+    end
+  end
+  ret $list
+end
+
+# Foreign keys to entities without screens (not the owner): edited as a number.
+func plain_refs(e)
+  $list = []
+  for $n in all_navs(e)
+    if $n.has_foreign_key && !is_screen($n.target) && !$n.is_owner_reference
+      $list = $list | array.add $n
+    end
+  end
+  ret $list
+end
+
+# Owned collections: read with the entity, shown on its detail.
+func owned_colls(e)
+  $list = []
+  for $n in all_navs(e)
+    if $n.is_owning && $n.is_collection
+      $list = $list | array.add $n
+    end
+  end
+  ret $list
+end
+
+# Distinct entities the pickable references point to, the entity itself left out.
+func ref_targets(e)
+  $list = []
+  $names = []
+  for $n in pick_refs(e)
+    if $n.target.name != e.name && !($names | array.contains $n.target.name)
+      $list = $list | array.add $n.target
+      $names = $names | array.add $n.target.name
+    end
+  end
+  ret $list
+end
+
+# The store a view model of `e` reads `t` from.
+func store_of(e, t)
+  if t.name == e.name
+    ret "Store"
+  end
+  ret "_" + camel(t.plural)
+end
+
+func is_date(p)
+  ret p.type == "date"
+end
+
+func is_datetime(p)
+  ret p.type == "datetime"
+end
+
+func is_number(p)
+  ret p.type == "int" || p.type == "long" || p.type == "decimal" || p.type == "double"
+end
+~}}

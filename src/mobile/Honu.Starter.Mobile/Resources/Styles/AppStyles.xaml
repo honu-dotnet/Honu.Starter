@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Styles the generated pages use (Pages/*.g.xaml); keep the keys. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="Honu.Starter.Mobile.AppStyles">
+    <!-- caption above a value or an input -->
+    <Style x:Key="FieldCaption" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="Gray" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+</ResourceDictionary>

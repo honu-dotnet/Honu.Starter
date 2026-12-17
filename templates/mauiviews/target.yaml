@@ -1,0 +1,31 @@
+# Pages of the .NET MAUI app (Honu.Maui.EntityFlow), the providers that create them and the list of entry points.
+# View models and stores come from the mauiviewmodels target. See templates/README.md.
+description: Honu.Maui.EntityFlow pages (list, detail, edit), workflow providers and the menu of list pages
+defaults:
+  # namespace: app namespace, default <model namespace>.Mobile
+  # modelNamespace: namespace of the DTOs, default the dto target's namespace
+  # modelAssembly: assembly of the DTOs, default modelNamespace
+outputs:
+  - template: list.xaml.sbn
+    foreach: entity
+    path: "{{ entity.name }}ListPage.g.xaml"
+  - template: list.cs.sbn
+    foreach: entity
+    path: "{{ entity.name }}ListPage.g.xaml.cs"
+  - template: detail.xaml.sbn
+    foreach: entity
+    path: "{{ entity.name }}DetailPage.g.xaml"
+  - template: detail.cs.sbn
+    foreach: entity
+    path: "{{ entity.name }}DetailPage.g.xaml.cs"
+  - template: edit.xaml.sbn
+    foreach: entity
+    path: "{{ entity.name }}EditPage.g.xaml"
+  - template: edit.cs.sbn
+    foreach: entity
+    path: "{{ entity.name }}EditPage.g.xaml.cs"
+  - template: provider.sbn
+    foreach: entity
+    path: "{{ entity.name }}Provider.g.cs"
+  - template: screens.sbn
+    path: "{{ model.name }}Screens.g.cs"

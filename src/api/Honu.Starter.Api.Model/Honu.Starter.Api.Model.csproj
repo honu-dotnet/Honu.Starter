@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Server model: EF Core entities and AppDbContext generated from model.blueprint.yaml into Entities/ by
+       scripts/generate.sh. Do not edit *.g.cs; hand-written additions go to partial classes in their own files
+       (e.g. Entities/Machine.cs). -->
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Client model of the mobile app: plain DTOs with INotifyPropertyChanged generated from model.blueprint.yaml
+       into Entities/ by scripts/generate.sh. They implement IModelEntity and IIntIdentifiedObject of Honu.Maui.EntityFlow
+       (dto option entityFlow), so the app's EntityFlow screens work on them directly; no other dependency. The api
+       contract test checks them against the service. Do not edit *.g.cs; hand-written additions go to partial classes in
+       their own files. -->
+
+  <ItemGroup>
+    <PackageReference Include="Honu.Maui.EntityFlow" />
+  </ItemGroup>
+
+</Project>
