@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Domain contract test of the mobile app: every entity of Honu.Starter.Mobile.Model has a provider, a transient store
+    and pages bound to the right view models, and every page can be built. Runs headless against the app's net10.0 target.
+  -->
+  <PropertyGroup>
+    <UseMaui>true</UseMaui>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Honu.Starter.Mobile\Honu.Starter.Mobile.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,65 @@
+@api = http://localhost:5100/odata/app
+
+GET {{api}}/$metadata
+
+###
+GET {{api}}/Machines?$expand=Location,MachineClass,Components&$orderby=Code
+
+###
+GET {{api}}/Jobs?$filter=State ne 'Completed'&$expand=Machine($select=Code,Title),Technicians($select=FullName)&$count=true
+
+###
+GET {{api}}/CorrectiveJobs?$expand=Request,FaultCode,PartUsages($expand=Part)
+
+###
+GET {{api}}/MaintenancePlans(1)?$expand=Steps,Jobs
+
+###
+GET {{api}}/Parts?$filter=InStock le ReorderLevel
+
+###
+POST {{api}}/ServiceRequests
+Content-Type: application/json
+
+{
+  "Number": "SR-0003",
+  "Subject": "Strange noise from the press",
+  "RequestedBy": "Operator shift B",
+  "Urgency": "Medium",
+  "State": "Submitted",
+  "ReportedAt": "2026-12-16T08:30:00Z",
+  "CreatedAt": "2026-12-16T08:30:00Z",
+  "Machine@odata.bind": "Machines(3)"
+}
+
+### derived type of the abstract Job: OData namespace is the service name "app"
+POST {{api}}/Jobs
+Content-Type: application/json
+
+{
+  "@odata.type": "#app.CorrectiveJob",
+  "Number": "JOB-0100",
+  "Subject": "Inspect the press",
+  "State": "Planned",
+  "Urgency": "Medium",
+  "PlannedStart": "2026-12-17T07:00:00Z",
+  "CreatedAt": "2026-12-16T09:00:00Z",
+  "CausedDowntime": false,
+  "Machine@odata.bind": "Machines(3)"
+}
+
+###
+PATCH {{api}}/ServiceRequests(2)
+Content-Type: application/json
+
+{
+  "State": "Accepted"
+}
+
+### many-to-many link; a relative @odata.id needs "@odata.context": "{{api}}/$metadata#$ref" (OData JSON rule)
+POST {{api}}/Jobs(1)/Technicians/$ref
+Content-Type: application/json
+
+{
+  "@odata.id": "{{api}}/Technicians(2)"
+}

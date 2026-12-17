@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!--
+    Honu.Maui is not on nuget.org yet. With a checkout of it next to this repository (../Honu.Maui), the mobile projects
+    reference its sources instead of the packages Honu.Maui.EntityFlow(.OData); or set HonuMauiSrc to its src/ folder.
+  -->
+  <PropertyGroup>
+    <HonuMauiSrc Condition="'$(HonuMauiSrc)' == '' and Exists('$(MSBuildThisFileDirectory)../Honu.Maui/src/Honu.Maui.EntityFlow')">$(MSBuildThisFileDirectory)../Honu.Maui/src/</HonuMauiSrc>
+    <HonuMauiSrc Condition="'$(HonuMauiSrc)' == '' and Exists('$(MSBuildThisFileDirectory)../../Honu.Maui/Honu.Maui.src/src/Honu.Maui.EntityFlow')">$(MSBuildThisFileDirectory)../../Honu.Maui/Honu.Maui.src/src/</HonuMauiSrc>
+  </PropertyGroup>
+</Project>

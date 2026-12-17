@@ -1,0 +1,30 @@
+# Keeps the starter on the latest Honu, .NET and test packages. Every update is a pull request that CI checks
+# with scripts/verify.sh: regenerated code up to date, build, tests.
+version: 2
+updates:
+  # Directory.Packages.props and .config/dotnet-tools.json (honu-blueprint)
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: daily
+    open-pull-requests-limit: 10
+    groups:
+      honu:
+        patterns: ["Honu.*", "honu.*"]
+      microsoft:
+        patterns: ["Microsoft.*"]
+        exclude-patterns: ["Microsoft.NET.Test.Sdk"]
+      test:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+
+  # global.json
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+
+  # .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- OData v4 service "app" (route odata/app) over the generated model, served by Honu.OData (EF Core, SQLite). -->
+
+  <ItemGroup>
+    <PackageReference Include="Honu.OData.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Honu.Starter.Api.Model\Honu.Starter.Api.Model.csproj" />
+  </ItemGroup>
+
+</Project>

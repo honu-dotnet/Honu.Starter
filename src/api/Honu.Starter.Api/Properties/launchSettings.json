@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "Honu.Starter.Api": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "odata/app/$metadata",
+      "applicationUrl": "http://localhost:5100",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

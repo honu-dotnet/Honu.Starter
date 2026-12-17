@@ -1,0 +1,182 @@
+# Honu.Starter – the model of the app. Edit it, then run scripts/generate.sh: it regenerates
+#   src/api/Honu.Starter.Api.Model/Entities        EF Core entities and AppDbContext (server)
+#   src/mobile/Honu.Starter.Mobile.Model/Entities  DTOs (mobile client)
+#   src/mobile/Honu.Starter.Mobile/ViewModels      view models and OData stores of the mobile app (templates/mauiviewmodels)
+#   src/mobile/Honu.Starter.Mobile/Pages           pages, providers and menu of the mobile app (templates/mauiviews)
+#   docs/App.md                                    diagram
+# Format: dotnet honu-blueprint --agent-help, or https://github.com/honu-dotnet/Honu.EntityBlueprint/wiki
+#
+# The sample content is a small CMMS (computerized maintenance management system): machines sit in a
+# tree of locations and can have components. A maintenance plan says what to do on a machine and how
+# often; each due date produces a preventive job. A service request (a fault reported by anybody)
+# produces corrective jobs. A job has a checklist, records the hours worked by technicians and the
+# parts taken from stock. Replace it with your own.
+model: App
+namespace: Honu.Starter
+idType: int
+
+targets:
+  ef:     { namespace: Honu.Starter.Api.Model }        # DbContext: <model>DbContext = AppDbContext
+  dto:    { namespace: Honu.Starter.Mobile.Model, entityFlow: true }   # templates/dto: + IModelEntity for the app
+
+enums:
+  Urgency:       [Low, Medium, High, Critical]
+  RequestState:  [Submitted, Accepted, Rejected, Resolved]
+  JobState:      [Planned, Released, InProgress, Completed, Cancelled]
+  CheckOutcome:  [Pending, Passed, Failed, NotApplicable]
+  IntervalUnit:  [Day, Week, Month, Year]
+
+mixins:
+  Coded:                         # catalog items with a short code and a readable title
+    Code:  string(30) unique
+    Title: string(200)
+  Tracked:
+    CreatedAt:  datetime
+    ModifiedAt: datetime?
+
+entities:
+
+  # ---------------------------------------------------------------- people
+  Department:
+    includes: [Coded]
+
+  Technician:
+    properties:
+      FullName:   string(150) index
+      Email:      string(200)? unique
+      HourlyRate: decimal(10,2)
+      IsActive:   bool
+
+  # ---------------------------------------------------------------- machines
+  Location:
+    includes: [Coded]
+    properties:
+      Address: string(300)?
+
+  MachineClass:
+    includes: [Coded]
+    plural: MachineClasses
+
+  Machine:
+    includes: [Coded]
+    properties:
+      SerialNumber: string(100)? index
+      Manufacturer: string(100)?
+      InstalledOn:  date?
+      RetiredOn:    date?
+
+  FaultCode:
+    includes: [Coded]
+    properties:
+      Description: string?
+
+  # ---------------------------------------------------------------- stock
+  Part:
+    includes: [Coded]
+    properties:
+      Unit:          string(10)
+      UnitCost:      decimal(18,2)
+      InStock:       decimal(18,3)
+      ReorderLevel:  decimal(18,3)?
+
+  # ---------------------------------------------------------------- planning
+  MaintenancePlan:
+    includes: [Tracked]
+    properties:
+      Title:        string(200)
+      Every:        int                  # with Unit: every 3 Month, every 1 Year, ...
+      Unit:         IntervalUnit
+      NextDueOn:    date
+      EstimatedHours: decimal(6,2)?
+      IsActive:     bool
+
+  PlanStep:
+    properties:
+      Sequence:    int
+      Instruction: string(500)
+
+  # ---------------------------------------------------------------- requests and jobs
+  ServiceRequest:
+    includes: [Tracked]
+    properties:
+      Number:      string(20) unique
+      Subject:     string(200)
+      Description: string?
+      RequestedBy: string(150)
+      Urgency:     Urgency
+      State:       RequestState
+      ReportedAt:  datetime
+
+  Job:
+    abstract: true                       # only PreventiveJob and CorrectiveJob are stored
+    includes: [Tracked]
+    properties:
+      Number:       string(20) unique
+      Subject:      string(200)
+      State:        JobState
+      Urgency:      Urgency
+      PlannedStart: datetime
+      PlannedEnd:   datetime?
+      StartedAt:    datetime?
+      FinishedAt:   datetime?
+      Resolution:   string?
+
+  PreventiveJob:
+    extends: Job
+    properties:
+      DueOn: date
+
+  CorrectiveJob:
+    extends: Job
+    properties:
+      CausedDowntime: bool
+      DowntimeHours:  decimal(8,2)?
+
+  JobCheck:
+    properties:
+      Sequence:    int
+      Instruction: string(500)
+      Outcome:     CheckOutcome
+      Remark:      string(500)?
+
+  LaborEntry:
+    plural: LaborEntries
+    properties:
+      WorkDate: date
+      Hours:    decimal(6,2)
+      Note:     string(500)?
+
+  PartUsage:
+    properties:
+      Quantity: decimal(18,3)
+      UnitCost: decimal(18,2)            # price at the time of use
+
+relations:
+  # people
+  - Department.Technicians        0..1--*  Technician.Department
+
+  # machines
+  - Location.SubLocations         0..1--*  Location.ParentLocation
+  - Location.Machines             0..1--*  Machine.Location
+  - Machine.Components            0..1--*  Machine.ParentMachine
+  - Machine.MachineClass          *--0..1  MachineClass
+  - Machine.Department            *--0..1  Department          # who owns / operates it
+  - FaultCode.SubCodes            0..1--*  FaultCode.ParentCode
+
+  # planning
+  - Machine.Plans                 1--*     MaintenancePlan.Machine
+  - MaintenancePlan.Steps         1--*     PlanStep.Plan            owned
+  - MaintenancePlan.Jobs          0..1--*  PreventiveJob.Plan       # to a derived entity
+
+  # requests and jobs
+  - ServiceRequest.Machine        *--0..1  Machine
+  - ServiceRequest.Jobs           0..1--*  CorrectiveJob.Request
+  - CorrectiveJob.FaultCode       *--0..1  FaultCode
+  - Machine.Jobs                  1--*     Job.Machine              # to the base: any kind of job
+  - Job.Supervisor                *--0..1  Technician
+  - Job.Technicians               *--*     Technician.Jobs
+  - Job.Checks                    1--*     JobCheck.Job             owned
+  - Job.LaborEntries              1--*     LaborEntry.Job           owned
+  - LaborEntry.Technician         *--1     Technician
+  - Job.PartUsages                1--*     PartUsage.Job            owned
+  - PartUsage.Part                *--1     Part
